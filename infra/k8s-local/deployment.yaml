@@ -1,0 +1,51 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: coll-e0fc4df4ef2c462facc470281813c536-bst-token
+  labels:
+    app: coll-e0fc4df4ef2c462facc470281813c536
+    managed-by: backstract
+  annotations:
+    backstract.io/token-scope: "storage.*,cache.*"
+type: Opaque
+stringData:
+  token: "PLACEHOLDER_BST_TOKEN_REPLACE_AT_RUNTIME"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coll-e0fc4df4ef2c462facc470281813c536-depl
+  labels:
+    app: coll-e0fc4df4ef2c462facc470281813c536
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: coll-e0fc4df4ef2c462facc470281813c536
+  template:
+    metadata:
+      labels:
+        app: coll-e0fc4df4ef2c462facc470281813c536
+    spec:
+      containers:
+      - name: coll-e0fc4df4ef2c462facc470281813c536
+        image: coll-e0fc4df4ef2c462facc470281813c536:local
+        imagePullPolicy: Never
+        env:
+        - name: BACKSTRACT_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: coll-e0fc4df4ef2c462facc470281813c536-bst-token
+              key: token
+        - name: BACKSTRACT_PLATFORM_URL
+          value: "https://api-release.beemerbenzbentley.site/sigma"
+        envFrom:
+        - secretRef:
+            name: app-secrets-coll-e0fc4df4ef2c462facc470281813c536
+            optional: true
+        ports:
+        - containerPort: 7070
+          name: http
+        - containerPort: 7070
+          name: metrics
